@@ -128,3 +128,16 @@
     @apply font-sans;
     }
 }
+/* Data visualisation tokens (single-series charts). Dark steps are selected for the
+   dark surface, not flipped automatically. */
+:root {
+    --viz-series-1: #257de0;
+    --viz-series-1-hover: #2370cd;
+    --viz-track: oklch(0.97 0 0);
+}
+
+.dark {
+    --viz-series-1: #338ced;
+    --viz-series-1-hover: #519ced;
+    --viz-track: oklch(0.269 0 0);
+}

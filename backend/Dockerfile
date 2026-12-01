@@ -17,7 +17,7 @@ COPY alembic.ini .
 COPY alembic ./alembic
 COPY app ./app
 COPY docker-entrypoint.sh .
-RUN chmod +x docker-entrypoint.sh && chown -R app:app /app
+RUN chmod +x docker-entrypoint.sh && chown -R app:app /app     && mkdir -p /var/lib/modeleval/storage && chown -R app:app /var/lib/modeleval
 
 USER app
 EXPOSE 8000

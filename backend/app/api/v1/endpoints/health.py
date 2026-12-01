@@ -1,14 +1,14 @@
 """Health endpoints.
 
 - GET /health        liveness: the process is up (no dependency checks).
-- GET /health/ready  readiness: dependencies (PostgreSQL) are reachable; 503 if not.
+- GET /health/ready  readiness: dependencies (PostgreSQL, dataset storage) are usable; 503 if not.
 """
 
 import logging
 from datetime import UTC, datetime
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Response, status
+from fastapi import APIRouter, Depends, Request, Response, status
 from fastapi.concurrency import run_in_threadpool
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -39,7 +39,9 @@ def liveness(settings: SettingsDep) -> LivenessResponse:
     response_model=ReadinessResponse,
     responses={status.HTTP_503_SERVICE_UNAVAILABLE: {"model": ReadinessResponse}},
 )
-async def readiness(response: Response, settings: SettingsDep) -> ReadinessResponse:
+async def readiness(
+    request: Request, response: Response, settings: SettingsDep
+) -> ReadinessResponse:
     try:
         latency_ms = await run_in_threadpool(check_database)
         database = DependencyStatus(status="ok", latency_ms=round(latency_ms, 2))
@@ -47,7 +49,17 @@ async def readiness(response: Response, settings: SettingsDep) -> ReadinessRespo
         logger.error("Database readiness check failed: %s", exc.__class__.__name__)
         database = DependencyStatus(status="unavailable", error="Database is unreachable.")
 
-    healthy = database.status == "ok"
+    dependencies = {"database": database}
+    storage = getattr(request.app.state, "dataset_storage", None)
+    if storage is not None:
+        writable = await run_in_threadpool(storage.is_writable)
+        dependencies["storage"] = (
+            DependencyStatus(status="ok")
+            if writable
+            else DependencyStatus(status="unavailable", error="Dataset storage is not writable.")
+        )
+
+    healthy = all(dependency.status == "ok" for dependency in dependencies.values())
     if not healthy:
         response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
 
@@ -57,5 +69,5 @@ async def readiness(response: Response, settings: SettingsDep) -> ReadinessRespo
         version=settings.app_version,
         environment=settings.app_env,
         timestamp=datetime.now(UTC),
-        dependencies={"database": database},
+        dependencies=dependencies,
     )

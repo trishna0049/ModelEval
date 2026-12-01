@@ -3,6 +3,7 @@ import { createBrowserRouter } from 'react-router'
 import { AppShell } from '@/components/layout/app-shell'
 import { ActiveLearningPage } from '@/pages/ActiveLearningPage'
 import { AnnotationPage } from '@/pages/AnnotationPage'
+import { DatasetDetailPage } from '@/pages/DatasetDetailPage'
 import { DatasetsPage } from '@/pages/DatasetsPage'
 import { DiagnosisPage } from '@/pages/DiagnosisPage'
 import { ExperimentsPage } from '@/pages/ExperimentsPage'
@@ -19,6 +20,7 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <OverviewPage /> },
       { path: 'datasets', element: <DatasetsPage /> },
+      { path: 'datasets/:datasetId', element: <DatasetDetailPage /> },
       { path: 'models', element: <ModelsPage /> },
       { path: 'monitoring', element: <MonitoringPage /> },
       { path: 'diagnosis', element: <DiagnosisPage /> },

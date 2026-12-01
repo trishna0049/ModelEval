@@ -5,6 +5,7 @@ application fails fast at startup if they are missing.
 """
 
 from functools import lru_cache
+from pathlib import Path
 from typing import Annotated, Literal
 
 from pydantic import Field, SecretStr, computed_field, field_validator
@@ -44,6 +45,35 @@ class Settings(BaseSettings):
     db_connect_timeout_seconds: int = 3
     db_echo: bool = False
 
+    # Dataset storage. Relative paths resolve against the working directory.
+    dataset_storage_dir: Path = Path("storage")
+    # Upload limits.
+    dataset_max_upload_mb: float = Field(default=250, gt=0)
+    dataset_max_columns: int = Field(default=1000, ge=1)
+    # Preview limits.
+    dataset_preview_default_rows: int = Field(default=25, ge=1)
+    dataset_preview_max_rows: int = Field(default=100, ge=1)
+    dataset_preview_max_columns: int = Field(default=100, ge=1)
+    dataset_preview_max_cell_chars: int = Field(default=200, ge=16)
+    # A byte offset is recorded every N rows so any preview page is a direct seek.
+    dataset_row_index_interval: int = Field(default=1000, ge=1)
+    # Listing limits.
+    dataset_list_max_page_size: int = Field(default=100, ge=1)
+    # Profiling limits. Profiling covers at most this many cells (rows x columns);
+    # larger files are profiled on their leading rows and the report says so.
+    dataset_profile_max_cells: int = Field(default=30_000_000, ge=1)
+    dataset_profile_chunk_rows: int = Field(default=50_000, ge=100)
+    dataset_profile_top_values: int = Field(default=10, ge=1, le=100)
+    dataset_profile_max_tracked_categories: int = Field(default=50_000, ge=10)
+    dataset_profile_histogram_bins: int = Field(default=20, ge=2, le=200)
+    dataset_profile_column_page_max: int = Field(default=200, ge=1)
+    # Integer columns with at most this many distinct values are treated as
+    # categorical codes (e.g. 0/1 labels) rather than continuous measurements.
+    dataset_categorical_max_int_levels: int = Field(default=5, ge=1)
+    dataset_outlier_iqr_multiplier: float = Field(default=1.5, gt=0)
+    # Background profiling workers (each holds one dataset's profile in memory).
+    dataset_processing_workers: int = Field(default=1, ge=1, le=8)
+
     @field_validator("cors_origins", mode="before")
     @classmethod
     def _split_origins(cls, value: object) -> object:
@@ -66,6 +96,10 @@ class Settings(BaseSettings):
     @property
     def is_production(self) -> bool:
         return self.app_env == "production"
+
+    @property
+    def dataset_max_upload_bytes(self) -> int:
+        return int(self.dataset_max_upload_mb * 1024 * 1024)
 
 
 @lru_cache

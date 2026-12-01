@@ -35,6 +35,12 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
       RUN_MIGRATIONS: "true"
+      DATASET_STORAGE_DIR: /var/lib/modeleval/storage
+      DATASET_MAX_UPLOAD_MB: ${DATASET_MAX_UPLOAD_MB:-250}
+      DATASET_PREVIEW_MAX_ROWS: ${DATASET_PREVIEW_MAX_ROWS:-100}
+      DATASET_PROFILE_MAX_CELLS: ${DATASET_PROFILE_MAX_CELLS:-30000000}
+    volumes:
+      - dataset_storage:/var/lib/modeleval/storage
     ports:
       - "127.0.0.1:${BACKEND_HOST_PORT:-8000}:8000"
 
@@ -52,3 +58,4 @@ services:
 
 volumes:
   postgres_data:
+  dataset_storage:

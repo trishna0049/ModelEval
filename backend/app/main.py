@@ -12,7 +12,9 @@ from app.core.config import Settings, get_settings
 from app.core.exceptions import register_exception_handlers
 from app.core.logging import configure_logging
 from app.core.middleware import REQUEST_ID_HEADER, RequestContextMiddleware
-from app.db.session import dispose_engine
+from app.db.session import dispose_engine, get_session_factory
+from app.services.datasets.processing import DatasetProcessor
+from app.services.datasets.storage import DatasetStorage
 
 logger = logging.getLogger(__name__)
 
@@ -23,7 +25,17 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     logger.info(
         "Starting %s v%s (env=%s)", settings.app_name, settings.app_version, settings.app_env
     )
+    # Fail fast on a misconfigured storage directory rather than on the first upload.
+    storage = DatasetStorage(settings.dataset_storage_dir)
+    storage.ensure_ready()
+    storage.cleanup()
+    processor = DatasetProcessor(settings, storage, get_session_factory())
+    app.state.dataset_storage = storage
+    app.state.dataset_processor = processor
+    processor.recover()
+    logger.info("Dataset storage at %s", storage.root)
     yield
+    processor.shutdown()
     dispose_engine()
     logger.info("Shutdown complete")
 

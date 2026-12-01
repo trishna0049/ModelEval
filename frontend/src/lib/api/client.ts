@@ -54,6 +54,10 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     throw new ApiError(message, 0, timeoutSignal.aborted ? 'timeout' : 'network_error', null)
   }
 
+  if (response.status === 204) {
+    return null as T
+  }
+
   if (response.ok || acceptStatuses.includes(response.status)) {
     return (await response.json()) as T
   }

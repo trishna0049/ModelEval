@@ -5,8 +5,9 @@
 ModelEval is a full-stack platform for registering datasets and models, monitoring them, diagnosing
 why they fail, and closing the loop with active learning, annotation, remediation and experiments.
 
-> **Status: Phase 1 (foundation).** The application shell, API, database connectivity and
-> infrastructure are in place. Product modules show empty states and are built in later phases.
+> **Status: Phase 2 (dataset management).** Phase 1 provides the application shell, API, database
+> and infrastructure. Phase 2 adds CSV ingestion, validation, schema inference, data profiling,
+> previews, target/feature selection and deletion. Other modules show empty states.
 
 ---
 
@@ -76,6 +77,10 @@ cp .env.example .env
 | `LOG_LEVEL`            | Root log level                                            | `INFO`                    |
 | `CORS_ORIGINS`         | Comma-separated browser origins allowed to call the API   | *(none)*                  |
 | `POSTGRES_*`           | Database host, port, user, password, database name        | host `127.0.0.1`, `5432`  |
+| `DATASET_STORAGE_DIR`  | Where uploaded files are stored (compose: named volume)   | `./storage`               |
+| `DATASET_MAX_UPLOAD_MB`| Maximum upload size                                       | `250`                     |
+| `DATASET_PREVIEW_MAX_ROWS` / `_MAX_COLUMNS` | Preview window limits               | `100` / `100`             |
+| `DATASET_PROFILE_MAX_CELLS` | Rows x columns profiled; larger files use leading rows | `30000000`             |
 | `VITE_API_BASE_URL`    | API URL used by the browser (inlined at build time)       | `http://localhost:8000`   |
 | `*_HOST_PORT`          | Host ports published by docker compose                    | `5432` / `8000` / `8080`  |
 
@@ -135,6 +140,31 @@ npm run dev        # http://localhost:5173
 | GET    | `/api/v1/health`       | Liveness. Process is up; no dependency checks.                    |
 | GET    | `/api/v1/health/ready` | Readiness. Checks PostgreSQL; returns `503` + `degraded` if down. |
 
+### Datasets
+
+| Method | Path                                  | Description                                                    |
+| ------ | ------------------------------------- | -------------------------------------------------------------- |
+| POST   | `/api/v1/datasets?filename=x.csv`     | Upload (raw CSV body, `Content-Type: text/csv`); 201/413/415/422 |
+| GET    | `/api/v1/datasets?page=&page_size=`   | Paginated upload history, newest first                         |
+| GET    | `/api/v1/datasets/overview`           | Totals and recent uploads                                      |
+| GET    | `/api/v1/datasets/limits`             | Upload, preview and paging limits                              |
+| GET    | `/api/v1/datasets/{id}`               | Metadata and processing status                                 |
+| GET    | `/api/v1/datasets/{id}/preview`       | Bounded window: `offset`, `limit`, `column_offset`, `column_limit` |
+| GET    | `/api/v1/datasets/{id}/schema`        | Inferred types, identifier and target *suggestions*, selection |
+| GET    | `/api/v1/datasets/{id}/profile`       | Data-quality report (per-column stats windowed by column)      |
+| PUT    | `/api/v1/datasets/{id}/selection`     | Save target (optional) and feature columns                     |
+| DELETE | `/api/v1/datasets/{id}/selection`     | Clear the selection                                            |
+| DELETE | `/api/v1/datasets/{id}`               | Delete metadata and stored file                                |
+
+```bash
+curl -X POST -H "Content-Type: text/csv" --data-binary @data.csv   "http://localhost:8000/api/v1/datasets?filename=data.csv"
+```
+
+Uploads stream straight to `DATASET_STORAGE_DIR/tmp`, are validated in one pass (encoding, delimiter,
+header, field counts, duplicate rows), then atomically moved to `datasets/<id>/original.csv` and made
+read-only. Profiling runs in the background (status `processing` -> `ready`/`failed`) and its results
+are stored in PostgreSQL, so they are computed once per file.
+
 Every response carries an `X-Request-ID` header (incoming values are propagated). Errors use one
 envelope:
 
@@ -161,7 +191,8 @@ The database URL is taken from settings, never from `alembic.ini`.
 
 ```bash
 # backend (from backend/)
-pytest                      # DB integration tests auto-skip if PostgreSQL is unreachable
+pytest                      # integration tests use an isolated <POSTGRES_DB>_test database
+                            # (created + migrated automatically); skipped if PostgreSQL is down
 
 # frontend (from frontend/)
 npm run typecheck

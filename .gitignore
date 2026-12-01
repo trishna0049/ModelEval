@@ -10,6 +10,8 @@ data/
 dataset credit card fraud/
 *.csv
 *.parquet
+# Uploaded dataset storage (local development)
+storage/
 
 # ---- Python ----
 __pycache__/
