@@ -87,6 +87,12 @@ class Settings(BaseSettings):
     model_onehot_max_categories: int = Field(default=50, ge=2)
     model_list_max_page_size: int = Field(default=100, ge=1)
 
+    # Monitoring: datasets with more rows are randomly down-sampled (order preserved) to
+    # this many rows per side, which bounds memory and keeps tests fast to compute.
+    monitoring_max_rows: int = Field(default=500_000, ge=100)
+    monitoring_workers: int = Field(default=1, ge=1, le=8)
+    monitoring_list_max_page_size: int = Field(default=100, ge=1)
+
     @field_validator("cors_origins", mode="before")
     @classmethod
     def _split_origins(cls, value: object) -> object:

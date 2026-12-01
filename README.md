@@ -5,7 +5,10 @@
 ModelEval is a full-stack platform for registering datasets and models, monitoring them, diagnosing
 why they fail, and closing the loop with active learning, annotation, remediation and experiments.
 
-> **Status: Phase 3 (model management).** Phase 1: application shell, API, database and
+> **Status: Phase 4 (drift detection & monitoring).** Phase 4 adds statistical drift detection
+> (KS, PSI, Jensen-Shannon, chi-square, Page-Hinkley), prediction drift, performance monitoring on
+> labelled data and persistent monitoring history. Earlier phases:
+> **Phase 3 (model management).** Phase 1: application shell, API, database and
 > infrastructure. Phase 2: CSV ingestion, validation, schema inference, profiling, previews and
 > target/feature selection. Phase 3: training, evaluation, artifacts, model registry, versions
 > and comparison. Other modules show empty states.
@@ -188,6 +191,27 @@ or chronological) before anything is fitted; all preprocessing lives in one scik
 that reproduce the target are rejected; test rows duplicating training rows are reported. Metrics
 are stored per split, the headline numbers are always the held-out test split, and a model-free
 baseline is shown alongside. Seeds, hyperparameters and library versions are recorded per run.
+
+### Monitoring
+
+| Method | Path | Description |
+| ------ | ---- | ----------- |
+| GET/PUT | `/api/v1/monitoring/config` | Default drift thresholds (runs snapshot the config they used) |
+| POST | `/api/v1/monitoring/validate` | Schema compatibility check without running |
+| POST | `/api/v1/monitoring/runs` | Queue a monitoring run (202); refused (422) for incompatible schemas |
+| GET | `/api/v1/monitoring/runs` | History (paginated; filter by `registered_model_id`, `version`, `status`) |
+| GET | `/api/v1/monitoring/runs/{id}` | Full report: schema, summary, prediction drift, performance, sequential |
+| GET | `/api/v1/monitoring/runs/{id}/features[/{name}]` | Feature-level results / one feature with distributions |
+| GET | `/api/v1/monitoring/runs/{id}/health` | Data drift, prediction drift, concept-drift evidence, performance |
+| POST | `/api/v1/monitoring/runs/{id}/labels` | Evaluate ground-truth labels supplied later (stored separately) |
+| GET | `/api/v1/monitoring/runs/compare?run_id=&run_id=` | Feature PSI/severity across runs |
+| GET | `/api/v1/monitoring/overview` | Totals and latest state per model version |
+
+Severity is assigned from PSI bands and gated by Benjamini-Hochberg-adjusted significance; the exact
+rules are documented in `backend/app/services/monitoring/severity.py`, binning and test details in
+`stats.py`, Page-Hinkley in `sequential.py`. Controlled drift experiments (synthetic data, fixed
+seeds, real engine) run with `python -m experiments.drift_experiments` from `backend/` and as part of
+`pytest`; they never touch the monitoring history.
 
 Every response carries an `X-Request-ID` header (incoming values are propagated). Errors use one
 envelope:

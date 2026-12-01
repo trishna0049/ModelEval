@@ -43,3 +43,6 @@ Thumbs.db
 # ---- Logs ----
 logs/
 *.log
+
+# Generated drift experiment reports
+backend/experiments/results/

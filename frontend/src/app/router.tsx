@@ -10,6 +10,7 @@ import { ExperimentsPage } from '@/pages/ExperimentsPage'
 import { ModelRunPage } from '@/pages/ModelRunPage'
 import { ModelsPage } from '@/pages/ModelsPage'
 import { MonitoringPage } from '@/pages/MonitoringPage'
+import { MonitoringRunPage } from '@/pages/MonitoringRunPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 import { OverviewPage } from '@/pages/OverviewPage'
 import { RemediationPage } from '@/pages/RemediationPage'
@@ -25,6 +26,7 @@ export const router = createBrowserRouter([
       { path: 'models', element: <ModelsPage /> },
       { path: 'models/runs/:runId', element: <ModelRunPage /> },
       { path: 'monitoring', element: <MonitoringPage /> },
+      { path: 'monitoring/runs/:runId', element: <MonitoringRunPage /> },
       { path: 'diagnosis', element: <DiagnosisPage /> },
       { path: 'active-learning', element: <ActiveLearningPage /> },
       { path: 'annotation', element: <AnnotationPage /> },
