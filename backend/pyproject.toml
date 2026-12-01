@@ -1,0 +1,10 @@
+[project]
+name = "modeleval-backend"
+version = "0.1.0"
+description = "ModelEval API - budget-aware diagnosis and remediation of ML model failures"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra"
