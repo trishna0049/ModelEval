@@ -6,9 +6,9 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { cn } from '@/lib/utils'
 
 import type { ColumnProfile } from '../api'
-import { formatInteger, formatPct, formatStat } from '../format'
+import { formatInteger, formatPct, formatStat } from '@/lib/format'
 import { HistogramChart, ValueBars } from './charts'
-import { SectionCard } from './feedback'
+import { SectionCard } from '@/components/common/feedback'
 import { ColumnKindBadge } from './status-badge'
 
 function Stat({ label, value }: { label: string; value: string }) {

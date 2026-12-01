@@ -8,8 +8,8 @@ import { ApiError } from '@/lib/api/client'
 import { cn } from '@/lib/utils'
 
 import { UploadAbortedError, uploadDataset, type DatasetDetail, type DatasetLimits } from '../api'
-import { formatBytes, formatInteger } from '../format'
-import { Callout } from './feedback'
+import { formatBytes, formatInteger } from '@/lib/format'
+import { Callout } from '@/components/common/feedback'
 
 type UploadState =
   | { phase: 'idle' }

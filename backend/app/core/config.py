@@ -74,6 +74,19 @@ class Settings(BaseSettings):
     # Background profiling workers (each holds one dataset's profile in memory).
     dataset_processing_workers: int = Field(default=1, ge=1, le=8)
 
+    # Model artifacts (serialised pipelines) live on disk, never in the database.
+    model_storage_dir: Path = Path("storage/models")
+    # Concurrent training jobs; each holds one training set in memory.
+    model_training_workers: int = Field(default=1, ge=1, le=8)
+    # CPU threads per model for estimators that support it (random forest, XGBoost).
+    model_training_n_jobs: int = Field(default=2, ge=1, le=64)
+    # Datasets with more rows are trained on their leading rows (reported as a warning).
+    model_training_max_rows: int = Field(default=2_000_000, ge=100)
+    model_max_classes: int = Field(default=50, ge=2)
+    # One-hot encoding keeps at most this many categories per column (rest -> "infrequent").
+    model_onehot_max_categories: int = Field(default=50, ge=2)
+    model_list_max_page_size: int = Field(default=100, ge=1)
+
     @field_validator("cors_origins", mode="before")
     @classmethod
     def _split_origins(cls, value: object) -> object:

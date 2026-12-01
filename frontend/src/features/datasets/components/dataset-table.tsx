@@ -8,9 +8,9 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import type { ApiError } from '@/lib/api/client'
 
 import type { DatasetPage } from '../api'
-import { formatBytes, formatDateTime, formatInteger, formatRelative } from '../format'
+import { formatBytes, formatDateTime, formatInteger, formatRelative } from '@/lib/format'
 import { DeleteDatasetDialog } from './delete-dataset-dialog'
-import { ErrorState, LoadingRows, SectionCard } from './feedback'
+import { ErrorState, LoadingRows, SectionCard } from '@/components/common/feedback'
 import { DatasetStatusBadge } from './status-badge'
 
 export function DatasetTable({

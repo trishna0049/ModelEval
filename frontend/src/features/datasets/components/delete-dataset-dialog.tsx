@@ -16,7 +16,7 @@ import { Input } from '@/components/ui/input'
 import { ApiError } from '@/lib/api/client'
 
 import { datasetsApi, type DatasetSummary } from '../api'
-import { formatInteger } from '../format'
+import { formatInteger } from '@/lib/format'
 
 /** Deletion requires typing the dataset name, so a stray click cannot delete data. */
 export function DeleteDatasetDialog({

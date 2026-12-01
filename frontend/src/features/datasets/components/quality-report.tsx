@@ -4,9 +4,9 @@ import { Badge } from '@/components/ui/badge'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 
 import type { DatasetProfile } from '../api'
-import { formatCompact, formatInteger, formatPct, formatStat } from '../format'
+import { formatCompact, formatInteger, formatPct, formatStat } from '@/lib/format'
 import { ValueBars } from './charts'
-import { Callout, SectionCard, StatTile } from './feedback'
+import { Callout, SectionCard, StatTile } from '@/components/common/feedback'
 
 export function QualityReport({
   profile,

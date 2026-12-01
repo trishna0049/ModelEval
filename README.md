@@ -5,9 +5,10 @@
 ModelEval is a full-stack platform for registering datasets and models, monitoring them, diagnosing
 why they fail, and closing the loop with active learning, annotation, remediation and experiments.
 
-> **Status: Phase 2 (dataset management).** Phase 1 provides the application shell, API, database
-> and infrastructure. Phase 2 adds CSV ingestion, validation, schema inference, data profiling,
-> previews, target/feature selection and deletion. Other modules show empty states.
+> **Status: Phase 3 (model management).** Phase 1: application shell, API, database and
+> infrastructure. Phase 2: CSV ingestion, validation, schema inference, profiling, previews and
+> target/feature selection. Phase 3: training, evaluation, artifacts, model registry, versions
+> and comparison. Other modules show empty states.
 
 ---
 
@@ -18,6 +19,7 @@ why they fail, and closing the loop with active learning, annotation, remediatio
 | Frontend       | React 19, TypeScript, Vite, React Router                      |
 | UI             | Tailwind CSS v4, shadcn/ui (Radix), Lucide icons              |
 | Backend        | Python 3.12, FastAPI, Pydantic Settings                       |
+| ML             | pandas, scikit-learn pipelines, XGBoost, joblib artifacts     |
 | Database       | PostgreSQL 16, SQLAlchemy 2.0 (psycopg 3), Alembic migrations |
 | Infrastructure | Docker, Docker Compose, nginx (frontend container)            |
 
@@ -81,6 +83,8 @@ cp .env.example .env
 | `DATASET_MAX_UPLOAD_MB`| Maximum upload size                                       | `250`                     |
 | `DATASET_PREVIEW_MAX_ROWS` / `_MAX_COLUMNS` | Preview window limits               | `100` / `100`             |
 | `DATASET_PROFILE_MAX_CELLS` | Rows x columns profiled; larger files use leading rows | `30000000`             |
+| `MODEL_STORAGE_DIR`    | Where model artifacts (joblib pipelines) are stored        | `./storage/models`        |
+| `MODEL_TRAINING_WORKERS` / `_N_JOBS` | Concurrent training jobs / CPU threads per model | `1` / `2`       |
 | `VITE_API_BASE_URL`    | API URL used by the browser (inlined at build time)       | `http://localhost:8000`   |
 | `*_HOST_PORT`          | Host ports published by docker compose                    | `5432` / `8000` / `8080`  |
 
@@ -164,6 +168,26 @@ Uploads stream straight to `DATASET_STORAGE_DIR/tmp`, are validated in one pass 
 header, field counts, duplicate rows), then atomically moved to `datasets/<id>/original.csv` and made
 read-only. Profiling runs in the background (status `processing` -> `ready`/`failed`) and its results
 are stored in PostgreSQL, so they are computed once per file.
+
+### Models
+
+| Method | Path                                           | Description                                         |
+| ------ | ---------------------------------------------- | --------------------------------------------------- |
+| GET    | `/api/v1/models/algorithms`                    | Supported algorithms and bounded hyperparameters    |
+| GET    | `/api/v1/models/training-options?dataset_id=`  | Suggested task, target, features, time columns      |
+| POST   | `/api/v1/models/runs`                          | Queue a training run (202); trains in the background |
+| GET    | `/api/v1/models/runs`, `/runs/{id}`            | Runs (paginated, filterable) and run details        |
+| GET    | `/api/v1/models/runs/compare?run_id=&run_id=`  | Side-by-side metrics for 2-10 completed runs        |
+| DELETE | `/api/v1/models/runs/{id}`                     | Delete an unregistered run and its artifact         |
+| GET/POST | `/api/v1/models/registry`                    | Registered models with versions / register a run    |
+| DELETE | `/api/v1/models/registry/{id}[/versions/{n}]`  | Remove a model or one version (runs are kept)       |
+
+Training safeguards: rows are split into disjoint train/validation/test sets (random, stratified
+or chronological) before anything is fitted; all preprocessing lives in one scikit-learn
+`Pipeline` fitted on the training split only; class weights come from training labels; features
+that reproduce the target are rejected; test rows duplicating training rows are reported. Metrics
+are stored per split, the headline numbers are always the held-out test split, and a model-free
+baseline is shown alongside. Seeds, hyperparameters and library versions are recorded per run.
 
 Every response carries an `X-Request-ID` header (incoming values are propagated). Errors use one
 envelope:

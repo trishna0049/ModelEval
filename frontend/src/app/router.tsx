@@ -7,6 +7,7 @@ import { DatasetDetailPage } from '@/pages/DatasetDetailPage'
 import { DatasetsPage } from '@/pages/DatasetsPage'
 import { DiagnosisPage } from '@/pages/DiagnosisPage'
 import { ExperimentsPage } from '@/pages/ExperimentsPage'
+import { ModelRunPage } from '@/pages/ModelRunPage'
 import { ModelsPage } from '@/pages/ModelsPage'
 import { MonitoringPage } from '@/pages/MonitoringPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
@@ -22,6 +23,7 @@ export const router = createBrowserRouter([
       { path: 'datasets', element: <DatasetsPage /> },
       { path: 'datasets/:datasetId', element: <DatasetDetailPage /> },
       { path: 'models', element: <ModelsPage /> },
+      { path: 'models/runs/:runId', element: <ModelRunPage /> },
       { path: 'monitoring', element: <MonitoringPage /> },
       { path: 'diagnosis', element: <DiagnosisPage /> },
       { path: 'active-learning', element: <ActiveLearningPage /> },

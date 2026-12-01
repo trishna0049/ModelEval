@@ -7,11 +7,11 @@ import { PageHeader } from '@/components/common/page-header'
 import { Skeleton } from '@/components/ui/skeleton'
 import { datasetsApi, getLimits } from '@/features/datasets/api'
 import { DatasetTable } from '@/features/datasets/components/dataset-table'
-import { Callout, StatTile } from '@/features/datasets/components/feedback'
+import { Callout, StatTile } from '@/components/common/feedback'
 import { DatasetStatusBadge } from '@/features/datasets/components/status-badge'
 import { UploadPanel } from '@/features/datasets/components/upload-panel'
-import { formatBytes, formatCompact, formatInteger, formatRelative } from '@/features/datasets/format'
-import { useInterval, useResource } from '@/features/datasets/use-resource'
+import { formatBytes, formatCompact, formatInteger, formatRelative } from '@/lib/format'
+import { useInterval, useResource } from '@/lib/use-resource'
 
 const PAGE_SIZE = 10
 const POLL_MS = 2000

@@ -8,12 +8,24 @@ from tests.conftest import run_migrations
 
 pytestmark = pytest.mark.integration
 
+PHASE_3_TABLES = {"training_runs", "registered_models", "model_versions"}
+
+
+def _tables() -> set[str]:
+    return set(inspect(get_engine()).get_table_names())
+
 
 def test_downgrade_and_upgrade_round_trip() -> None:
+    run_migrations("0002", downgrade=True)
+    assert not PHASE_3_TABLES & _tables() and "datasets" in _tables()
     run_migrations("0001", downgrade=True)
-    assert "datasets" not in inspect(get_engine()).get_table_names()
+    assert "datasets" not in _tables()
     run_migrations("head")
+    assert {"datasets", *PHASE_3_TABLES} <= _tables()
     inspector = inspect(get_engine())
-    assert "datasets" in inspector.get_table_names()
     indexes = {index["name"] for index in inspector.get_indexes("datasets")}
     assert {"ix_datasets_created_at", "ix_datasets_sha256"} <= indexes
+    run_indexes = {index["name"] for index in inspector.get_indexes("training_runs")}
+    assert {"ix_training_runs_created_at", "ix_training_runs_status"} <= run_indexes
+    foreign_keys = {fk["referred_table"]: fk for fk in inspector.get_foreign_keys("training_runs")}
+    assert foreign_keys["datasets"]["options"].get("ondelete") == "SET NULL"

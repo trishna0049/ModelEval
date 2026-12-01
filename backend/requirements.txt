@@ -7,3 +7,7 @@ alembic>=1.16,<2.0
 # Dataset profiling: chunked CSV parsing and vectorised statistics.
 pandas>=3.0,<4.0
 numpy>=2.1,<3.0
+# Model training (Phase 3): sklearn pipelines/estimators, XGBoost, joblib artifacts.
+scikit-learn>=1.6,<2.0
+xgboost>=3.0,<4.0
+joblib>=1.4,<2.0

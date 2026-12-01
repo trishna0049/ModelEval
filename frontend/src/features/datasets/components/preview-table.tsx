@@ -6,9 +6,9 @@ import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
 
 import { datasetsApi, type DatasetLimits } from '../api'
-import { formatInteger } from '../format'
-import { useResource } from '../use-resource'
-import { ErrorState, LoadingRows, SectionCard } from './feedback'
+import { formatInteger } from '@/lib/format'
+import { useResource } from '@/lib/use-resource'
+import { ErrorState, LoadingRows, SectionCard } from '@/components/common/feedback'
 
 const TYPE_LABEL: Record<string, string> = {
   integer: 'int',

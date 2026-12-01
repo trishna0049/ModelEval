@@ -1,7 +1,7 @@
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 
 import type { Histogram, ValueCount } from '../api'
-import { formatCompact, formatInteger, formatPct, formatStat } from '../format'
+import { formatCompact, formatInteger, formatPct, formatStat } from '@/lib/format'
 
 /**
  * Single-series column histogram of a numerical column's distribution.

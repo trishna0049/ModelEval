@@ -15,6 +15,8 @@ from app.core.middleware import REQUEST_ID_HEADER, RequestContextMiddleware
 from app.db.session import dispose_engine, get_session_factory
 from app.services.datasets.processing import DatasetProcessor
 from app.services.datasets.storage import DatasetStorage
+from app.services.models.artifacts import ModelArtifactStore
+from app.services.models.runner import ModelTrainer
 
 logger = logging.getLogger(__name__)
 
@@ -33,8 +35,15 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.dataset_storage = storage
     app.state.dataset_processor = processor
     processor.recover()
-    logger.info("Dataset storage at %s", storage.root)
+    artifacts = ModelArtifactStore(settings.model_storage_dir)
+    artifacts.ensure_ready()
+    trainer = ModelTrainer(settings, storage, artifacts, get_session_factory())
+    app.state.model_artifacts = artifacts
+    app.state.model_trainer = trainer
+    trainer.recover()
+    logger.info("Dataset storage at %s; model artifacts at %s", storage.root, artifacts.root)
     yield
+    trainer.shutdown()
     processor.shutdown()
     dispose_engine()
     logger.info("Shutdown complete")

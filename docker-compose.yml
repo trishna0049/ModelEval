@@ -39,6 +39,9 @@ services:
       DATASET_MAX_UPLOAD_MB: ${DATASET_MAX_UPLOAD_MB:-250}
       DATASET_PREVIEW_MAX_ROWS: ${DATASET_PREVIEW_MAX_ROWS:-100}
       DATASET_PROFILE_MAX_CELLS: ${DATASET_PROFILE_MAX_CELLS:-30000000}
+      MODEL_STORAGE_DIR: /var/lib/modeleval/storage/models
+      MODEL_TRAINING_WORKERS: ${MODEL_TRAINING_WORKERS:-1}
+      MODEL_TRAINING_N_JOBS: ${MODEL_TRAINING_N_JOBS:-2}
     volumes:
       - dataset_storage:/var/lib/modeleval/storage
     ports:

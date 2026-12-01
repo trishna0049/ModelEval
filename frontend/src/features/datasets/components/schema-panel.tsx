@@ -11,8 +11,8 @@ import { ApiError } from '@/lib/api/client'
 import { cn } from '@/lib/utils'
 
 import { datasetsApi, type ColumnKind, type ColumnSelection, type DatasetSchema } from '../api'
-import { formatInteger, formatPct } from '../format'
-import { Callout, SectionCard, StatTile } from './feedback'
+import { formatInteger, formatPct } from '@/lib/format'
+import { Callout, SectionCard, StatTile } from '@/components/common/feedback'
 import { ColumnKindBadge } from './status-badge'
 
 type KindFilter = 'all' | ColumnKind
